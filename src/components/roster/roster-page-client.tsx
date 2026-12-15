@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { RosterTable, type RosterRow } from "@/components/roster/roster-table";
 import { AddAthleteForm } from "@/components/roster/add-athlete-form";
+import { BulkUploadForm } from "@/components/roster/bulk-upload-form";
 
 export function RosterPageClient({
   active,
@@ -37,8 +38,9 @@ export function RosterPageClient({
       </div>
 
       {isOwner && (
-        <div style={{ marginBottom: "1.25rem" }}>
+        <div style={{ marginBottom: "1.25rem", display: "flex", flexDirection: "column", gap: "0.6rem", alignItems: "flex-start" }}>
           <AddAthleteForm />
+          <BulkUploadForm />
         </div>
       )}
 

@@ -3,6 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { requireEditor } from "@/lib/authz";
 import { prisma } from "@/lib/prisma";
+import { parseBulkAthletes, type BulkAthleteRow, type BulkRowProblem } from "@/lib/roster/bulk-import";
+import { normalizeName } from "@/lib/vald/mapping";
 
 function num(formData: FormData, key: string): number {
   const raw = formData.get(key);
@@ -196,4 +198,57 @@ export async function updateTestEntryAction(
   revalidatePath(`/athletes/${test.athleteId}`);
   revalidatePath("/roster");
   revalidatePath("/analysis");
+}
+
+export interface BulkAthletePreview {
+  toAdd: (BulkAthleteRow & { line: number })[];
+  alreadyOnRoster: { line: number; name: string }[];
+  problems: BulkRowProblem[];
+  error?: string;
+}
+
+const MAX_BULK_BYTES = 1_000_000;
+
+/** Splits an uploaded CSV into new athletes, ones already on the roster (matched the
+ * same way the VALD sync matches names), and rows with problems. Writes nothing. */
+async function planBulkAthletes(csv: string): Promise<BulkAthletePreview> {
+  if (csv.length > MAX_BULK_BYTES) {
+    return { toAdd: [], alreadyOnRoster: [], problems: [], error: "That file is too large (1 MB max)." };
+  }
+  const parsed = parseBulkAthletes(csv);
+  if (parsed.error) return { toAdd: [], alreadyOnRoster: [], problems: [], error: parsed.error };
+
+  const roster = await prisma.athlete.findMany({ select: { name: true } });
+  const onRoster = new Set(roster.map((a) => normalizeName(a.name)));
+
+  const toAdd: BulkAthletePreview["toAdd"] = [];
+  const alreadyOnRoster: BulkAthletePreview["alreadyOnRoster"] = [];
+  for (const row of parsed.rows) {
+    if (onRoster.has(normalizeName(row.name))) alreadyOnRoster.push({ line: row.line, name: row.name });
+    else toAdd.push(row);
+  }
+  return { toAdd, alreadyOnRoster, problems: parsed.problems };
+}
+
+export async function previewBulkAthletesAction(csv: string): Promise<BulkAthletePreview> {
+  await requireEditor();
+  return planBulkAthletes(csv);
+}
+
+/** Re-checks the same file on the server and adds only the new athletes. */
+export async function importBulkAthletesAction(csv: string): Promise<{ added: number; error?: string }> {
+  await requireEditor();
+  const plan = await planBulkAthletes(csv);
+  if (plan.error) return { added: 0, error: plan.error };
+
+  const { count } = await prisma.athlete.createMany({
+    data: plan.toAdd.map((r) => ({ name: r.name, level: r.level, mph: r.mph, pp: 0, ppbm: 0, ci: 0, brfd: 0, mrsi: 0 })),
+    skipDuplicates: true,
+  });
+
+  revalidatePath("/roster");
+  revalidatePath("/");
+  revalidatePath("/analysis");
+  revalidatePath("/reports");
+  return { added: count };
 }
