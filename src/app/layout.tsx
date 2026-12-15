@@ -14,6 +14,9 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Performance Dashboard",
+  // Label under the icon when added to an iPhone home screen. Not "capable" (full
+  // screen): the report page has no menu, so the browser's back button is needed.
+  appleWebApp: { title: "X3", capable: false },
   description: "Force-plate and velocity monitoring dashboard",
 };
 

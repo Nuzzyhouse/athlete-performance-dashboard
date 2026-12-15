@@ -30,7 +30,9 @@ export default auth((req) => {
 });
 
 export const config = {
+  // Images and the web app manifest skip the login check: the login page shows the
+  // logo, and phones fetch the home-screen icon without a session.
   matcher: [
-    "/((?!api/auth|api/cron|api/vald|_next/static|_next/image|favicon.ico).*)",
+    "/((?!api/auth|api/cron|api/vald|_next/static|_next/image|favicon.ico|manifest.webmanifest|.*\\.(?:png|gif|svg|ico|jpg|jpeg|webp)$).*)",
   ],
 };
