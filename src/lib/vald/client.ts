@@ -132,7 +132,11 @@ export interface ValdTest {
 }
 
 /** Pages forward using modifiedDateUtc as a cursor until the API returns nothing new. */
-export async function getRecentTests(tenantId: string, modifiedFromUtc: string): Promise<ValdTest[]> {
+export async function getRecentTests(
+  tenantId: string,
+  modifiedFromUtc: string,
+  profileId?: string,
+): Promise<ValdTest[]> {
   const results: ValdTest[] = [];
   let cursor = modifiedFromUtc;
 
@@ -140,7 +144,7 @@ export async function getRecentTests(tenantId: string, modifiedFromUtc: string):
   // incremental sync ever would — cap generously rather than silently truncating.
   for (let page = 0; page < 500; page++) {
     const data = await valdFetch<{ tests: ValdTest[] } | null>(
-      `${serviceHost("extforcedecks")}/tests?tenantId=${encodeURIComponent(tenantId)}&modifiedFromUtc=${encodeURIComponent(cursor)}`,
+      `${serviceHost("extforcedecks")}/tests?tenantId=${encodeURIComponent(tenantId)}&modifiedFromUtc=${encodeURIComponent(cursor)}${profileParam(profileId)}`,
     );
     const tests = data?.tests ?? [];
     if (tests.length === 0) break;
@@ -152,6 +156,10 @@ export async function getRecentTests(tenantId: string, modifiedFromUtc: string):
   }
 
   return results;
+}
+
+function profileParam(profileId?: string): string {
+  return profileId ? `&profileId=${encodeURIComponent(profileId)}` : "";
 }
 
 export interface ValdTrialResult {
@@ -211,13 +219,14 @@ async function getTestsV2<T extends { modifiedDateUtc: string }>(
   service: "externalnordbord" | "externalforceframe",
   tenantId: string,
   modifiedFromUtc: string,
+  profileId?: string,
 ): Promise<T[]> {
   const results: T[] = [];
   let cursor = modifiedFromUtc;
 
   for (let page = 0; page < 500; page++) {
     const data = await valdFetch<{ tests: T[] } | null>(
-      `${serviceHost(service)}/tests/v2?tenantId=${encodeURIComponent(tenantId)}&modifiedFromUtc=${encodeURIComponent(cursor)}`,
+      `${serviceHost(service)}/tests/v2?tenantId=${encodeURIComponent(tenantId)}&modifiedFromUtc=${encodeURIComponent(cursor)}${profileParam(profileId)}`,
     );
     const tests = data?.tests ?? [];
     if (tests.length === 0) break;
@@ -231,10 +240,42 @@ async function getTestsV2<T extends { modifiedDateUtc: string }>(
   return results;
 }
 
-export function getNordBordTests(tenantId: string, modifiedFromUtc: string) {
-  return getTestsV2<ValdNordBordTest>("externalnordbord", tenantId, modifiedFromUtc);
+export function getNordBordTests(tenantId: string, modifiedFromUtc: string, profileId?: string) {
+  return getTestsV2<ValdNordBordTest>("externalnordbord", tenantId, modifiedFromUtc, profileId);
 }
 
-export function getForceFrameTests(tenantId: string, modifiedFromUtc: string) {
-  return getTestsV2<ValdForceFrameTest>("externalforceframe", tenantId, modifiedFromUtc);
+export function getForceFrameTests(tenantId: string, modifiedFromUtc: string, profileId?: string) {
+  return getTestsV2<ValdForceFrameTest>("externalforceframe", tenantId, modifiedFromUtc, profileId);
+}
+
+/** Per-test extras that the list endpoint leaves out: time to peak force and RFD.
+ * "Min" time to max force is the fastest rep — what VALD Hub reports. Fields can be null. */
+export interface ValdNordBordMetrics {
+  leftMinTimeToMaxForceSeconds: number | null;
+  rightMinTimeToMaxForceSeconds: number | null;
+  leftMaxRFDNewtonsPerSecond: number | null;
+  rightMaxRFDNewtonsPerSecond: number | null;
+}
+
+export interface ValdForceFrameMetrics {
+  innerLeftMinTimeToMaxForceSeconds: number | null;
+  innerRightMinTimeToMaxForceSeconds: number | null;
+  outerLeftMinTimeToMaxForceSeconds: number | null;
+  outerRightMinTimeToMaxForceSeconds: number | null;
+  innerLeftMaxRFDNewtonsPerSecond: number | null;
+  innerRightMaxRFDNewtonsPerSecond: number | null;
+  outerLeftMaxRFDNewtonsPerSecond: number | null;
+  outerRightMaxRFDNewtonsPerSecond: number | null;
+}
+
+export function getNordBordMetrics(tenantId: string, testId: string) {
+  return valdFetch<ValdNordBordMetrics | null>(
+    `${serviceHost("externalnordbord")}/tests/${encodeURIComponent(testId)}/metrics?tenantId=${encodeURIComponent(tenantId)}`,
+  );
+}
+
+export function getForceFrameMetrics(tenantId: string, testId: string) {
+  return valdFetch<ValdForceFrameMetrics | null>(
+    `${serviceHost("externalforceframe")}/tests/${encodeURIComponent(testId)}/metrics?tenantId=${encodeURIComponent(tenantId)}`,
+  );
 }

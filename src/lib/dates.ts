@@ -34,6 +34,18 @@ export function formatDateMDY(d: Date | string): string {
   return displayFmt.format(date);
 }
 
+const longFmt = new Intl.DateTimeFormat("en-US", {
+  timeZone: CLUB_TZ,
+  year: "numeric",
+  month: "long",
+  day: "numeric",
+});
+
+/** "December 15, 2026", in the club's timezone. */
+export function formatDateLong(d: Date | string): string {
+  return longFmt.format(typeof d === "string" ? new Date(d) : d);
+}
+
 export function daysBetweenISO(fromISO: string, toISO: string): number {
   const from = new Date(`${fromISO}T00:00:00Z`).getTime();
   const to = new Date(`${toISO}T00:00:00Z`).getTime();

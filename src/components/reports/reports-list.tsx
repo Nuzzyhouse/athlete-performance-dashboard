@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Link from "next/link";
 import type { ReportListRow } from "@/lib/data/reports";
 import { CategoryTag } from "@/components/category-tag";
 import type { PredictionCategory } from "@/lib/prediction";
@@ -45,9 +44,10 @@ export function ReportsList({ rows }: { rows: ReportListRow[] }) {
                   <CategoryTag category={r.category as PredictionCategory} />
                 </td>
                 <td>
-                  <Link href={`/report-print/${r.athleteId}`} className="btn" style={{ fontSize: "0.75rem" }}>
+                  {/* Plain <a>: the report is a standalone HTML document, not an app page. */}
+                  <a href={`/report-print/${r.athleteId}`} className="btn" style={{ fontSize: "0.75rem" }}>
                     View report
-                  </Link>
+                  </a>
                 </td>
               </tr>
             ))}

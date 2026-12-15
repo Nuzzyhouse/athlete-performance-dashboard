@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import Link from "next/link";
 import { archiveAthleteAction, updateAthleteFieldsAction } from "@/lib/actions/athletes";
 import { LEVELS } from "@/lib/constants";
 import { formatDateMDY } from "@/lib/dates";
@@ -67,9 +66,9 @@ export function AthleteHeader({
         </div>
 
         <div style={{ display: "flex", gap: "0.5rem" }}>
-          <Link href={`/report-print/${athleteId}`} className="btn">
-            Progress report
-          </Link>
+          <a href={`/report-print/${athleteId}`} className="btn">
+            Performance report
+          </a>
           {isOwner && (
             <button
               type="button"
