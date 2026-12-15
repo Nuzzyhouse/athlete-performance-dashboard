@@ -189,6 +189,123 @@ label {
   color: var(--text-sec);
 }
 
+/* App shell: side menu on desktop, a top bar with a Menu button on phones */
+
+.app-shell {
+  display: flex;
+  min-height: 100dvh;
+}
+
+.app-main {
+  flex: 1;
+  min-width: 0;
+  padding: 1.75rem 2rem;
+}
+
+.sidebar {
+  width: 220px;
+  flex-shrink: 0;
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  padding: 1.25rem 0.9rem;
+  height: 100dvh;
+  position: sticky;
+  top: 0;
+}
+
+.sidebar-top {
+  margin-bottom: 1.75rem;
+}
+
+.sidebar-logo {
+  background: #ffffff;
+  border-radius: 8px;
+  padding: 0.6rem 0.7rem;
+}
+
+.sidebar-logo img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.sidebar-menu-btn {
+  display: none;
+}
+
+.sidebar-panel {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+@media (max-width: 768px) {
+  .app-shell {
+    flex-direction: column;
+  }
+
+  .app-main {
+    padding: 1.1rem 0.9rem 2rem;
+  }
+
+  .sidebar {
+    width: 100%;
+    height: auto;
+    padding: 0.6rem 0.9rem;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+    z-index: 20;
+  }
+
+  .sidebar-top {
+    margin-bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .sidebar-logo {
+    padding: 0.3rem 0.5rem;
+    border-radius: 6px;
+  }
+
+  .sidebar-logo img {
+    width: auto;
+    height: 30px;
+  }
+
+  .sidebar-menu-btn {
+    display: inline-flex;
+  }
+
+  .sidebar-panel {
+    display: none;
+    padding-top: 0.75rem;
+  }
+
+  .sidebar-open .sidebar-panel {
+    display: flex;
+  }
+
+  /* Wide tables scroll sideways inside their own box instead of widening the page. */
+  .data-table {
+    display: block;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* 16px stops iPhone Safari from zooming in when a field is tapped. */
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
 @media print {
   body {
     background: #ffffff !important;

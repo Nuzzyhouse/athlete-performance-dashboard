@@ -80,12 +80,12 @@ export function RosterTable({
 
   return (
     <div>
-      <div style={{ display: "flex", gap: "0.75rem", marginBottom: "1rem", alignItems: "center" }}>
+      <div style={{ display: "flex", gap: "0.75rem", marginBottom: "1rem", alignItems: "center", flexWrap: "wrap" }}>
         <input
           placeholder="Search athletes…"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          style={{ minWidth: 220 }}
+          style={{ flex: "0 1 220px", minWidth: 0 }}
         />
         <select value={level} onChange={(e) => setLevel(e.target.value)}>
           <option value="all">All levels</option>

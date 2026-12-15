@@ -29,13 +29,13 @@ export function AthleteHeader({
 
   return (
     <div style={{ marginBottom: "1.5rem" }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "0.75rem" }}>
         <div>
           <h1 style={{ fontSize: "1.5rem", fontWeight: 700 }}>
             {name}
             {archived && <span className="tag tag-mute" style={{ marginLeft: "0.6rem" }}>Archived</span>}
           </h1>
-          <div style={{ display: "flex", gap: "0.6rem", alignItems: "center", marginTop: "0.35rem" }}>
+          <div style={{ display: "flex", gap: "0.6rem", alignItems: "center", marginTop: "0.35rem", flexWrap: "wrap" }}>
             {isOwner ? (
               <select
                 value={level}
@@ -65,7 +65,7 @@ export function AthleteHeader({
           </div>
         </div>
 
-        <div style={{ display: "flex", gap: "0.5rem" }}>
+        <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
           <a href={`/report-print/${athleteId}`} className="btn">
             Performance report
           </a>
@@ -86,7 +86,7 @@ export function AthleteHeader({
         <div style={{ marginTop: "0.75rem" }}>
           {overrideOpen ? (
             <form
-              style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}
+              style={{ display: "flex", gap: "0.5rem", alignItems: "center", flexWrap: "wrap" }}
               onSubmit={(e) => {
                 e.preventDefault();
                 const fd = new FormData(e.currentTarget);

@@ -9,9 +9,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   }
 
   return (
-    <div style={{ display: "flex", minHeight: "100dvh" }}>
+    <div className="app-shell">
       <Sidebar userName={session.user.name ?? session.user.email ?? "Coach"} role={session.user.role} />
-      <main style={{ flex: 1, minWidth: 0, padding: "1.75rem 2rem" }}>{children}</main>
+      <main className="app-main">{children}</main>
     </div>
   );
 }

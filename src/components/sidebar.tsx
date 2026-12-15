@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { usePathname } from "next/navigation";
 import { SignOutButton } from "@/components/sign-out-button";
 import { isEditorRole } from "@/lib/roles";
@@ -20,6 +21,8 @@ export function Sidebar({
   role: string;
 }) {
   const pathname = usePathname();
+  // Phones only: the nav collapses behind a Menu button (see .sidebar in globals.css).
+  const [menuOpen, setMenuOpen] = useState(false);
 
   const items = [
     ...NAV_ITEMS,
@@ -28,36 +31,24 @@ export function Sidebar({
   ];
 
   return (
-    <aside
-      style={{
-        width: 220,
-        flexShrink: 0,
-        borderRight: "1px solid var(--border)",
-        display: "flex",
-        flexDirection: "column",
-        padding: "1.25rem 0.9rem",
-        height: "100dvh",
-        position: "sticky",
-        top: 0,
-      }}
-    >
-      <div style={{ marginBottom: "1.75rem" }}>
-        <div
-          style={{
-            background: "#ffffff",
-            borderRadius: 8,
-            padding: "0.6rem 0.7rem",
-          }}
-        >
+    <aside className={`sidebar${menuOpen ? " sidebar-open" : ""}`}>
+      <div className="sidebar-top">
+        <div className="sidebar-logo">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/x3-logo.gif"
-            alt="X3 Performance and Physical Therapy"
-            style={{ width: "100%", height: "auto", display: "block" }}
-          />
+          <img src="/x3-logo.gif" alt="X3 Performance and Physical Therapy" />
         </div>
+        <button
+          type="button"
+          className="btn sidebar-menu-btn"
+          aria-expanded={menuOpen}
+          aria-controls="sidebar-panel"
+          onClick={() => setMenuOpen((o) => !o)}
+        >
+          {menuOpen ? "Close" : "Menu"}
+        </button>
       </div>
 
+      <div id="sidebar-panel" className="sidebar-panel">
       <nav style={{ display: "flex", flexDirection: "column", gap: "0.15rem", flex: 1 }}>
         {items.map((item) => {
           const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
@@ -65,6 +56,7 @@ export function Sidebar({
             <Link
               key={item.href}
               href={item.href}
+              onClick={() => setMenuOpen(false)}
               style={{
                 padding: "0.55rem 0.7rem",
                 borderRadius: 7,
@@ -96,6 +88,7 @@ export function Sidebar({
           </div>
         </div>
         <SignOutButton />
+      </div>
       </div>
     </aside>
   );
