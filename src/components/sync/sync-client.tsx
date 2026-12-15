@@ -11,6 +11,7 @@ import {
 } from "@/lib/actions/sync";
 import type { SyncPreview, PreviewMatch, DismissedTestRow } from "@/lib/vald/sync";
 import { formatDateMDY } from "@/lib/dates";
+import { asymmetryPct, strengthLabel } from "@/lib/vald/strength-mapping";
 
 export function SyncClient({
   valdConfigured,
@@ -101,9 +102,17 @@ export function SyncClient({
         {preview && (
           <div>
             <p style={{ fontSize: "0.8rem", color: "var(--text-mute)", marginBottom: "0.6rem" }}>
-              {preview.matched.length} matched · {preview.unmatched.length} unmatched. Nothing is
-              written until you confirm below.
+              {preview.matched.length} CMJ · {preview.strength.length} NordBord/ForceFrame matched ·{" "}
+              {preview.unmatched.length} unmatched. Nothing is written until you confirm below.
             </p>
+
+            {preview.warnings.length > 0 && (
+              <div style={{ fontSize: "0.78rem", color: "var(--red)", marginBottom: "0.75rem" }}>
+                {preview.warnings.map((w) => (
+                  <div key={w}>Skipped {w}</div>
+                ))}
+              </div>
+            )}
 
             {preview.matched.length > 0 && (
               <table className="data-table" style={{ fontSize: "0.8rem", marginBottom: "1rem" }}>
@@ -142,6 +151,53 @@ export function SyncClient({
               </table>
             )}
 
+            {preview.strength.length > 0 && (
+              <>
+                <h3 style={{ fontSize: "0.85rem", fontWeight: 700, marginBottom: "0.4rem" }}>
+                  NordBord &amp; ForceFrame
+                </h3>
+                <table className="data-table" style={{ fontSize: "0.8rem", marginBottom: "1rem" }}>
+                  <thead>
+                    <tr>
+                      <th></th>
+                      <th>Athlete</th>
+                      <th>Date</th>
+                      <th>Test</th>
+                      <th>Left max (N)</th>
+                      <th>Right max (N)</th>
+                      <th>Asym</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {preview.strength.flatMap((m) =>
+                      m.results.map((r, i) => (
+                        <tr
+                          key={`${m.valdTestId}-${r.direction}`}
+                          style={{ opacity: excluded.has(m.valdTestId) ? 0.4 : 1 }}
+                        >
+                          <td>
+                            {i === 0 && (
+                              <input
+                                type="checkbox"
+                                checked={!excluded.has(m.valdTestId)}
+                                onChange={() => toggleExcluded(m.valdTestId)}
+                              />
+                            )}
+                          </td>
+                          <td style={{ fontWeight: 600 }}>{i === 0 ? m.athleteName : ""}</td>
+                          <td>{i === 0 ? formatDateMDY(m.date) : ""}</td>
+                          <td>{strengthLabel(r)}</td>
+                          <td>{Math.round(r.leftMax)}</td>
+                          <td>{Math.round(r.rightMax)}</td>
+                          <td>{asymmetryPct(r.leftMax, r.rightMax).toFixed(0)}%</td>
+                        </tr>
+                      )),
+                    )}
+                  </tbody>
+                </table>
+              </>
+            )}
+
             {preview.unmatched.length > 0 && (
               <div style={{ marginBottom: "1rem" }}>
                 <h3 style={{ fontSize: "0.85rem", fontWeight: 700, marginBottom: "0.4rem" }}>
@@ -159,7 +215,7 @@ export function SyncClient({
                       }}
                     >
                       <span>
-                        {u.profileName} — {formatDateMDY(u.date)}
+                        {u.profileName} — {u.device} · {formatDateMDY(u.date)}
                       </span>
                       <button
                         type="button"
@@ -183,7 +239,7 @@ export function SyncClient({
               </div>
             )}
 
-            {preview.matched.length > 0 && (
+            {preview.matched.length + preview.strength.length > 0 && (
               <button
                 type="button"
                 className="btn btn-primary"
@@ -195,6 +251,7 @@ export function SyncClient({
                     );
                     const result = await confirmImportAction(
                       toImport,
+                      preview.strength.filter((m) => !excluded.has(m.valdTestId)),
                       preview.unmatched.map((u) => u.profileName),
                     );
                     setImportResult(result.imported);
@@ -202,7 +259,9 @@ export function SyncClient({
                   })
                 }
               >
-                {pending ? "Importing…" : `Import ${preview.matched.length - excluded.size} tests`}
+                {pending
+                  ? "Importing…"
+                  : `Import ${preview.matched.length + preview.strength.length - excluded.size} tests`}
               </button>
             )}
           </div>

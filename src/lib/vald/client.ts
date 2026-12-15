@@ -12,7 +12,9 @@ function region(): string {
   return process.env.VALD_TENANT_REGION || "use";
 }
 
-function serviceHost(service: "externaltenants" | "externalprofile" | "extforcedecks"): string {
+function serviceHost(
+  service: "externaltenants" | "externalprofile" | "extforcedecks" | "externalnordbord" | "externalforceframe",
+): string {
   return `https://prd-${region()}-api-${service}.valdperformance.com`;
 }
 
@@ -169,4 +171,70 @@ export async function getTrials(tenantId: string, testId: string): Promise<ValdT
     `${serviceHost("extforcedecks")}/v2019q3/teams/${encodeURIComponent(tenantId)}/tests/${encodeURIComponent(testId)}/trials`,
   );
   return data ?? [];
+}
+
+// ---------------------------------------------------------------------------
+// NordBord and ForceFrame. Both list every result inline on `/tests/v2` (no per-test
+// trial fetch), 50 per page, sorted by modifiedDateUtc, and answer 204 when done —
+// all confirmed against the live API.
+
+export interface ValdNordBordTest {
+  testId: string;
+  profileId: string;
+  testDateUtc: string;
+  modifiedDateUtc: string;
+  testTypeName: string; // "Nordic", "max concentric", "ISO 30", ...
+  leftMaxForce: number;
+  rightMaxForce: number;
+  leftAvgForce: number;
+  rightAvgForce: number;
+}
+
+export interface ValdForceFrameTest {
+  testId: string;
+  profileId: string;
+  testDateUtc: string;
+  modifiedDateUtc: string;
+  testTypeName: string; // "Hip AD/AB", "Shoulder IR/ER", "Elbow Flexion", ...
+  testPositionName: string; // "Hip AD/AB - 45", "Shoulder IR/ER - Supine (Neutral)", ...
+  innerLeftMaxForce: number;
+  innerRightMaxForce: number;
+  innerLeftAvgForce: number;
+  innerRightAvgForce: number;
+  outerLeftMaxForce: number;
+  outerRightMaxForce: number;
+  outerLeftAvgForce: number;
+  outerRightAvgForce: number;
+}
+
+async function getTestsV2<T extends { modifiedDateUtc: string }>(
+  service: "externalnordbord" | "externalforceframe",
+  tenantId: string,
+  modifiedFromUtc: string,
+): Promise<T[]> {
+  const results: T[] = [];
+  let cursor = modifiedFromUtc;
+
+  for (let page = 0; page < 500; page++) {
+    const data = await valdFetch<{ tests: T[] } | null>(
+      `${serviceHost(service)}/tests/v2?tenantId=${encodeURIComponent(tenantId)}&modifiedFromUtc=${encodeURIComponent(cursor)}`,
+    );
+    const tests = data?.tests ?? [];
+    if (tests.length === 0) break;
+
+    results.push(...tests);
+    const last = tests[tests.length - 1];
+    if (last.modifiedDateUtc === cursor) break;
+    cursor = last.modifiedDateUtc;
+  }
+
+  return results;
+}
+
+export function getNordBordTests(tenantId: string, modifiedFromUtc: string) {
+  return getTestsV2<ValdNordBordTest>("externalnordbord", tenantId, modifiedFromUtc);
+}
+
+export function getForceFrameTests(tenantId: string, modifiedFromUtc: string) {
+  return getTestsV2<ValdForceFrameTest>("externalforceframe", tenantId, modifiedFromUtc);
 }

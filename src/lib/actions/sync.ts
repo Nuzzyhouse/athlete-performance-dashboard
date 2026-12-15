@@ -7,10 +7,12 @@ import { getTenant, isValdConfigured } from "@/lib/vald/client";
 import {
   buildSyncPreview,
   importMatches,
+  importStrengthMatches,
   dismissUnmatched,
   listDismissed,
   undismiss,
   type PreviewMatch,
+  type StrengthPreviewMatch,
 } from "@/lib/vald/sync";
 
 export async function testConnectionAction(): Promise<{ ok: boolean; message: string }> {
@@ -33,9 +35,13 @@ export async function previewSyncAction(sinceDays: number) {
   return buildSyncPreview(since);
 }
 
-export async function confirmImportAction(matches: PreviewMatch[], unmatchedNames: string[]) {
+export async function confirmImportAction(
+  matches: PreviewMatch[],
+  strength: StrengthPreviewMatch[],
+  unmatchedNames: string[],
+) {
   await requireEditor();
-  const imported = await importMatches(matches);
+  const imported = (await importMatches(matches)) + (await importStrengthMatches(strength));
 
   await prisma.syncState.upsert({
     where: { id: "vald" },
@@ -47,6 +53,7 @@ export async function confirmImportAction(matches: PreviewMatch[], unmatchedName
   revalidatePath("/roster");
   revalidatePath("/analysis");
   revalidatePath("/sync");
+  revalidatePath("/athletes/[id]", "page");
   return { imported };
 }
 

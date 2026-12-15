@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { isValdConfigured } from "@/lib/vald/client";
-import { buildSyncPreview, importMatches } from "@/lib/vald/sync";
+import { buildSyncPreview, importMatches, importStrengthMatches } from "@/lib/vald/sync";
 
 const LOOKBACK_DAYS = 7;
 
@@ -31,7 +31,7 @@ async function runSync(req: NextRequest) {
 
   const since = new Date(Date.now() - LOOKBACK_DAYS * 86_400_000).toISOString();
   const preview = await buildSyncPreview(since);
-  const imported = await importMatches(preview.matched);
+  const imported = (await importMatches(preview.matched)) + (await importStrengthMatches(preview.strength));
 
   await prisma.syncState.upsert({
     where: { id: "vald" },
@@ -44,5 +44,5 @@ async function runSync(req: NextRequest) {
     },
   });
 
-  return NextResponse.json({ imported, unmatched: preview.unmatched.length });
+  return NextResponse.json({ imported, unmatched: preview.unmatched.length, warnings: preview.warnings });
 }

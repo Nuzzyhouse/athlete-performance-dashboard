@@ -5,6 +5,7 @@ import { AthleteHeader } from "@/components/athlete/athlete-header";
 import { PredictionPanel } from "@/components/athlete/prediction-panel";
 import { MetricGrid } from "@/components/athlete/metric-grid";
 import { MovementPanel } from "@/components/athlete/movement-panel";
+import { StrengthPanel } from "@/components/athlete/strength-panel";
 import { TestHistory } from "@/components/athlete/test-history";
 import { AddTestForm } from "@/components/athlete/add-test-form";
 import { clubTodayISO, daysBetweenISO, toClubISODate } from "@/lib/dates";
@@ -67,6 +68,8 @@ export default async function AthleteProfilePage({
         </div>
 
         <MovementPanel athleteId={athlete.id} isa={athlete.isa} rom={athlete.rom} isOwner={isOwner} />
+
+        <StrengthPanel tests={athlete.strengthTests} />
 
         <div>
           <div

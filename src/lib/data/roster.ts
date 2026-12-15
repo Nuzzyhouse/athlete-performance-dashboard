@@ -137,7 +137,10 @@ export async function getFullRoster() {
 export async function getAthleteDetail(id: string) {
   const athlete = await prisma.athlete.findUnique({
     where: { id },
-    include: { tests: { orderBy: { date: "desc" } } },
+    include: {
+      tests: { orderBy: { date: "desc" } },
+      strengthTests: { orderBy: { date: "asc" } },
+    },
   });
   if (!athlete) return null;
 

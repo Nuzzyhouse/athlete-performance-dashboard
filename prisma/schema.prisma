@@ -42,8 +42,9 @@ model Athlete {
   isa String @default("None") // movement profile: "Narrow" | "Wide" | "None"
   rom Json? // range-of-motion assessment (see §7)
 
-  tests     TestEntry[]
-  createdAt DateTime    @default(now())
+  tests         TestEntry[]
+  strengthTests StrengthTest[]
+  createdAt     DateTime       @default(now())
   updatedAt DateTime    @updatedAt
 }
 
@@ -63,6 +64,28 @@ model TestEntry {
 
   valdTestId String? @unique // external test id, so a synced test is never imported twice
 
+  @@index([athleteId])
+}
+
+// A NordBord or ForceFrame result. One VALD test can produce two rows (ForceFrame inner
+// and outer pads, e.g. hip adduction and abduction), so the external id is unique only
+// together with the direction. Forces are in newtons.
+model StrengthTest {
+  id         String   @id @default(cuid())
+  athlete    Athlete  @relation(fields: [athleteId], references: [id], onDelete: Cascade)
+  athleteId  String
+  date       DateTime
+  device     String // "nordbord" | "forceframe"
+  test       String // VALD test type, e.g. "Nordic", "Hip AD/AB"
+  position   String? // ForceFrame position, e.g. "Hip AD/AB - 45"
+  direction  String // e.g. "Nordic", "Adduction", "External Rotation", "Elbow Flexion"
+  leftMax    Float
+  rightMax   Float
+  leftAvg    Float
+  rightAvg   Float
+  valdTestId String
+
+  @@unique([valdTestId, direction])
   @@index([athleteId])
 }
 
