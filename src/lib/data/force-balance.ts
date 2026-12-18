@@ -1,7 +1,7 @@
 import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { forceBalance, type ForceBalance, type ForceStatus } from "@/lib/force-balance";
-import { trialMean } from "@/lib/reports/snapshot-mapping";
+import { summarizeCmj, type CmjSnapshot } from "@/lib/reports/snapshot-mapping";
 import { getTenant, getTrials, isValdConfigured } from "@/lib/vald/client";
 
 export interface ForceBalanceRow extends ForceBalance {
@@ -9,6 +9,8 @@ export interface ForceBalanceRow extends ForceBalance {
   athleteName: string;
   level: string;
   testDate: Date;
+  concentricImpulse: number | null; // N·s, full concentric phase
+  eccentricDurationMs: number | null;
 }
 
 export interface ForceBalanceData {
@@ -20,18 +22,12 @@ export interface ForceBalanceData {
 
 const CONCURRENCY = 8;
 
-// The sync doesn't store these two metrics, so they come from VALD by test id, averaged
+// The sync doesn't store these metrics, so they come from VALD by test id, averaged
 // across trials exactly as in the athlete report. A day's cache keeps the page from
 // re-reading every athlete's test on each visit.
-const getPeakForces = unstable_cache(
-  async (tenantId: string, testId: string) => {
-    const trials = await getTrials(tenantId, testId);
-    return {
-      concentric: trialMean(trials, "RELATIVE_PEAK_CONCENTRIC_FORCE"),
-      eccentric: trialMean(trials, "RELATIVE_PEAK_ECCENTRIC_FORCE"),
-    };
-  },
-  ["cmj-peak-forces"],
+const getCmjSummary = unstable_cache(
+  async (tenantId: string, testId: string, date: string) => summarizeCmj(date, await getTrials(tenantId, testId)),
+  ["cmj-summary"],
   { revalidate: 86_400 },
 );
 
@@ -79,14 +75,25 @@ export async function getForceBalanceData(): Promise<ForceBalanceData> {
     while (next < queue.length) {
       const { athlete, date, testId } = queue[next++];
       let balance: ForceBalance | null = null;
+      let cmj: CmjSnapshot | null = null;
       try {
-        const { concentric, eccentric } = await getPeakForces(tenantId, testId);
-        if (concentric !== null && eccentric !== null) balance = forceBalance(concentric, eccentric);
+        cmj = await getCmjSummary(tenantId, testId, date.toISOString());
+        if (cmj.concentricPeakForceBm !== null && cmj.eccentricPeakForceBm !== null) {
+          balance = forceBalance(cmj.concentricPeakForceBm, cmj.eccentricPeakForceBm);
+        }
       } catch (err) {
         console.error(`Force balance: could not read VALD test ${testId}`, err);
       }
-      if (balance) {
-        rows.push({ athleteId: athlete.id, athleteName: athlete.name, level: athlete.level, testDate: date, ...balance });
+      if (cmj && balance) {
+        rows.push({
+          athleteId: athlete.id,
+          athleteName: athlete.name,
+          level: athlete.level,
+          testDate: date,
+          concentricImpulse: cmj.concentricImpulse,
+          eccentricDurationMs: cmj.eccentricDurationMs,
+          ...balance,
+        });
       } else {
         missing.push(athlete.name);
       }

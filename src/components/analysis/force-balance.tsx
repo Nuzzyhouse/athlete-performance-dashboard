@@ -127,7 +127,7 @@ export async function ForceBalance() {
   return (
     <div>
       <p style={{ fontSize: "0.82rem", color: "var(--text-mute)", marginBottom: "0.75rem" }}>
-        Each athlete&apos;s latest synced CMJ in N/kg, averaged across trials. % difference = (concentric − eccentric) ÷
+        Each athlete&apos;s latest synced CMJ, averaged across trials. Peak forces are in N/kg. % difference = (concentric − eccentric) ÷
         eccentric, so a positive number means concentric is higher. On the dashed line the two are equal.
       </p>
       <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", marginBottom: "0.75rem" }}>
@@ -150,6 +150,8 @@ export async function ForceBalance() {
               <th>Concentric</th>
               <th>Eccentric</th>
               <th>% Difference</th>
+              <th>Con. Impulse (N·s)</th>
+              <th>Ecc. Duration (ms)</th>
               <th>Flag</th>
               <th>Tested</th>
             </tr>
@@ -167,6 +169,8 @@ export async function ForceBalance() {
                   <td>{r.concentric.toFixed(1)}</td>
                   <td>{r.eccentric.toFixed(1)}</td>
                   <td style={{ fontWeight: 700 }}>{signedPct(r.diffPct)}</td>
+                  <td>{r.concentricImpulse?.toFixed(1) ?? "—"}</td>
+                  <td>{r.eccentricDurationMs?.toFixed(0) ?? "—"}</td>
                   <td>{style.label && <span className={`tag ${style.tagClass}`}>{style.label}</span>}</td>
                   <td style={{ color: "var(--text-mute)" }}>{toClubISODate(r.testDate)}</td>
                 </tr>
