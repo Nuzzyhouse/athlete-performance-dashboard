@@ -1,5 +1,7 @@
+import { Suspense } from "react";
 import { getAnalysisData } from "@/lib/data/analysis";
 import { QuadrantChart } from "@/components/analysis/quadrant-chart";
+import { ForceBalance } from "@/components/analysis/force-balance";
 import { Leaderboards } from "@/components/analysis/leaderboards";
 import { BiggestMovers } from "@/components/analysis/biggest-movers";
 
@@ -16,6 +18,20 @@ export default async function AnalysisPage() {
             Peak Power/BW vs. mRSI
           </h2>
           <QuadrantChart data={quadrant} />
+        </div>
+
+        <div className="card" style={{ padding: "1.25rem" }}>
+          <h2 style={{ fontSize: "0.95rem", fontWeight: 700, marginBottom: "0.75rem" }}>
+            CMJ: Concentric vs. Eccentric Peak Force/BM
+          </h2>
+          {/* Reads VALD, so it streams in rather than holding up the rest of the page. */}
+          <Suspense
+            fallback={
+              <p style={{ fontSize: "0.85rem", color: "var(--text-mute)" }}>Loading force data from VALD…</p>
+            }
+          >
+            <ForceBalance />
+          </Suspense>
         </div>
 
         <Leaderboards
