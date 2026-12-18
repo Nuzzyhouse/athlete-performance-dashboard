@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { getAnalysisData } from "@/lib/data/analysis";
 import { QuadrantChart } from "@/components/analysis/quadrant-chart";
+import { DropJumpList } from "@/components/analysis/drop-jump-list";
 import { ForceBalance } from "@/components/analysis/force-balance";
 import { Leaderboards } from "@/components/analysis/leaderboards";
 import { BiggestMovers } from "@/components/analysis/biggest-movers";
@@ -31,6 +32,17 @@ export default async function AnalysisPage() {
             }
           >
             <ForceBalance />
+          </Suspense>
+        </div>
+
+        <div className="card" style={{ padding: "1.25rem" }}>
+          <h2 style={{ fontSize: "0.95rem", fontWeight: 700, marginBottom: "0.75rem" }}>Drop Jump</h2>
+          <Suspense
+            fallback={
+              <p style={{ fontSize: "0.85rem", color: "var(--text-mute)" }}>Loading drop jump data from VALD…</p>
+            }
+          >
+            <DropJumpList />
           </Suspense>
         </div>
 
