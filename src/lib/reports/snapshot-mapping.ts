@@ -21,7 +21,7 @@ export interface CmjSnapshot {
   concentricImpulse: number | null; // N·s, full concentric phase
   eccentricDurationMs: number | null;
   eccentricPeakForceBm: number | null; // N/kg
-  concentricPeakForce: number | null; // N
+  concentricPeakForceBm: number | null; // N/kg
   jumpHeightIn: number | null; // flight-time method
 }
 
@@ -77,7 +77,7 @@ export function summarizeCmj(date: string, trials: ValdTrial[]): CmjSnapshot {
     concentricImpulse: trialMean(trials, "CONCENTRIC_IMPULSE"),
     eccentricDurationMs: scale(trialMean(trials, "ECCENTRIC_TIME"), 1000),
     eccentricPeakForceBm: trialMean(trials, "RELATIVE_PEAK_ECCENTRIC_FORCE"),
-    concentricPeakForce: trialMean(trials, "PEAK_CONCENTRIC_FORCE"),
+    concentricPeakForceBm: trialMean(trials, "RELATIVE_PEAK_CONCENTRIC_FORCE"),
     jumpHeightIn: trialMean(trials, "JUMP_HEIGHT_INCHES"),
   };
 }

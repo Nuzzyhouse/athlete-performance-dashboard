@@ -173,7 +173,7 @@ ${REPORT_CSS}
       ${metricCard("Concentric Impulse", num(cmj?.concentricImpulse ?? null, 1), "N·s")}
       ${metricCard("Eccentric Duration", num(cmj?.eccentricDurationMs ?? null, 0), "ms")}
       ${metricCard("Eccentric Peak Force / BM", num(cmj?.eccentricPeakForceBm ?? null, 1), "N/kg")}
-      ${metricCard("Concentric Peak Force", num(cmj?.concentricPeakForce ?? null, 0), "N")}
+      ${metricCard("Concentric Peak Force / BM", num(cmj?.concentricPeakForceBm ?? null, 1), "N/kg")}
       ${metricCard("CMJ Jump Height", num(cmj?.jumpHeightIn ?? null, 1), "in", "Flight Time")}
     </div>
   </div>
@@ -219,7 +219,7 @@ ${REPORT_CSS}
         summaryRow("CMJ — Concentric Impulse", plain(cmj?.concentricImpulse ?? null, 1), "N·s"),
         summaryRow("CMJ — Eccentric Duration", plain(cmj?.eccentricDurationMs ?? null, 0), "ms"),
         summaryRow("CMJ — Eccentric Peak Force/BM", plain(cmj?.eccentricPeakForceBm ?? null, 1), "N/kg"),
-        summaryRow("CMJ — Concentric Peak Force", plain(cmj?.concentricPeakForce ?? null, 0), "N"),
+        summaryRow("CMJ — Concentric Peak Force/BM", plain(cmj?.concentricPeakForceBm ?? null, 1), "N/kg"),
         summaryRow("CMJ — Jump Height (VALD)", plain(cmj?.jumpHeightIn ?? null, 1), "in"),
         summaryRow("Drop Jump Height (VALD)", plain(dj?.jumpHeightCm ?? null, 1), "cm"),
         summaryRow("Drop Jump RSI (VALD)", plain(dj?.rsi ?? null, 2), "m/s"),
@@ -765,12 +765,12 @@ const GLOSSARY_HTML = `
 
     <div class="glossary-item">
       <div class="glossary-term">
-        <div class="g-name">Concentric Peak Force</div>
-        <div class="g-unit">N (Newtons)</div>
+        <div class="g-name">Concentric Peak Force / BM</div>
+        <div class="g-unit">N/kg (Newtons per kilogram)</div>
       </div>
       <div class="glossary-def">
-        <span class="g-highlight">What it measures:</span> The single highest force produced against the ground during the push-off phase. This is the peak expression of lower-body strength and power in the upward direction.
-        <span class="g-football">Football relevance: This is raw lower-body power. It predicts the ability to drive through blockers, explode off the line, and win the leverage battle in the trenches. Heavier athletes should produce higher absolute values.</span>
+        <span class="g-highlight">What it measures:</span> The single highest force produced against the ground during the push-off phase, normalized to bodyweight. This is the peak expression of lower-body strength and power in the upward direction. Bodyweight normalization allows fair comparison across athletes of different sizes.
+        <span class="g-football">Football relevance: This is raw lower-body power. It predicts the ability to drive through blockers, explode off the line, and win the leverage battle in the trenches. Because it is relative to bodyweight, a high value means the athlete is strong for their size.</span>
       </div>
     </div>
 
